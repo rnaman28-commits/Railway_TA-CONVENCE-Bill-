@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Railway TA & Conveyance Bill</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --accent: #d97706;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 6px 10px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    }
+    .container { max-width: 900px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px 0; font-size: 15px; color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      border: none; padding: 10px 14px; border-radius: 7px; font-weight: 600;
+      font-size: 13px; cursor: pointer; color: #fff; background: var(--primary);
+    }
+    .btn.accent { background: var(--accent); }
+    .btn.success { background: var(--success); }
+    .btn.danger { background: var(--danger); }
+    .btn.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 6px 5px; text-align: left; }
+    th { background: rgba(15,76,129,0.08); }
+    .bd-row { background: rgba(217,119,6,0.12); font-weight: 600; }
+    .summary-box {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; background: rgba(22,163,74,0.1); border-radius: 8px;
+      margin-top: 10px; font-weight: 700; font-size: 14px;
+    }
+    /* PIN Lock Overlay */
+    #pinScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
+    }
+    .pin-box {
+      background: var(--card); border: 1px solid var(--border); padding: 24px;
+      border-radius: 12px; width: 100%; max-width: 320px; text-align: center;
+    }
+    @media print {
+      header, .no-print, #pinScreen { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { border: none; padding: 0; margin: 0 0 8px 0; }
+      table { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Screen -->
+  <div id="pinScreen">
+    <div class="pin-box">
+      <h2 style="margin-top:0;">App Lock (4-Digit PIN)</h2>
+      <p id="pinHint" style="font-size:13px;color:var(--muted);">Apna 4-digit PIN dalein</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" style="text-align:center;font-size:20px;letter-spacing:6px;" />
+      <div class="btn-row" style="justify-content:center;margin-top:14px;">
+        <button class="btn" onclick="verifyPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="no-print">
+    <div>
+      <h1>Railway TA & Conveyance</h1>
+      <small id="statusBadge" style="font-size:11px;opacity:0.9;">Offline Ready</small>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="icon-btn" onclick="setupPinPrompt()">PIN</button>
+      <button class="icon-btn" onclick="toggleTheme()">Theme</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Employee Profile Card (Blank by default so any user can save their own) -->
+    <div class="card">
+      <h2>Employee Profile & Bill Month</h2>
+      <div class="grid">
+        <div>
+          <label>Employee Name</label>
+          <input type="text" id="empName" placeholder="Apna naam likhein" />
+        </div>
+        <div>
+          <label>Designation & Dept</label>
+          <input type="text" id="empDesig" placeholder="e.g. Tech-II / TRD" />
+        </div>
+        <div>
+          <label>PF / HRMS ID</label>
+          <input type="text" id="empId" placeholder="PF / HRMS Number" />
+        </div>
+        <div>
+          <label>HQ / Depot</label>
+          <input type="text" id="empHq" placeholder="e.g. Nishatpura" />
+        </div>
+        <div>
+          <label>Pay Level & Daily TA Rate (₹)</label>
+          <select id="taRate" onchange="updateRateFromLevel()">
+            <option value="500">Level 1 - 5 (₹500 / 100%)</option>
+            <option value="800">Level 6 - 8 (₹800 / 100%)</option>
+            <option value="1000">Level 9 - 11 (₹1000 / 100%)</option>
+          </select>
+        </div>
+        <div>
+          <label>Bill Month / Year</label>
+          <input type="month" id="billMonth" />
+        </div>
+      </div>
+      <div class="btn-row no-print">
+        <button class="btn success" onclick="saveProfile()">Save Profile</button>
+        <button class="btn outline" onclick="requestPermissions()">Check Storage/Camera Permission</button>
+      </div>
+    </div>
+
+    <!-- Add Journey Entry -->
+    <div class="card no-print">
+      <h2>Add Journey / Duty Entry</h2>
+      <div class="grid">
+        <div>
+          <label>Date</label>
+          <input type="date" id="jDate" />
+        </div>
+        <div>
+          <label>Train / Mode</label>
+          <input type="text" id="jTrain" placeholder="e.g. 12155 / Road" />
+        </div>
+        <div>
+          <label>From Station</label>
+          <input type="text" id="jFrom" placeholder="BPL" />
+        </div>
+        <div>
+          <label>To Station</label>
+          <input type="text" id="jTo" placeholder="ODG" />
+        </div>
+        <div>
+          <label>Departure Time</label>
+          <input type="time" id="jDep" />
+        </div>
+        <div>
+          <label>Arrival Time</label>
+          <input type="time" id="jArr" />
+        </div>
+        <div>
+          <label>TA Slab (%)</label>
+          <select id="jSlab">
+            <option value="100">100% (Above 12 hrs)</option>
+            <option value="70">70% (6 to 12 hrs)</option>
+            <option value="30">30% (Up to 6 hrs)</option>
+            <option value="0">0% (Local / Nil)</option>
+          </select>
+        </div>
+        <div>
+          <label>Object of Journey</label>
+          <input type="text" id="jPurpose" placeholder="OHE Maintenance / Duty" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addJourney()">+ Add Journey</button>
+      </div>
+    </div>
+
+    <!-- Breakdown (B/D Time) Option -->
+    <div class="card no-print">
+      <h2>+ Add Breakdown (B/D Duty - 100% Rate)</h2>
+      <div class="grid">
+        <div>
+          <label>Breakdown Date (Same date entry ke neeche judega)</label>
+          <input type="date" id="bdDate" />
+        </div>
+        <div>
+          <label>B/D Time (From - To)</label>
+          <input type="text" id="bdTime" placeholder="e.g. 22:00 to 04:30" />
+        </div>
+        <div>
+          <label>TPC Msg / Location Details</label>
+          <input type="text" id="bdMsg" value="As per TPC msg B/D breakdown duty" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn accent" onclick="addBreakdown()">+ Insert Breakdown (100%)</button>
+      </div>
+    </div>
+
+    <!-- TA Bill Table & Export -->
+    <div class="card" id="printArea">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>TA & Breakdown Bill Statement</h2>
+        <span id="billHeaderMeta" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Train/Mode</th>
+              <th>From - To</th>
+              <th>Dep - Arr</th>
+              <th>Purpose / Remarks</th>
+              <th>Slab</th>
+              <th>Amount (₹)</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="billBody"></tbody>
+        </table>
+      </div>
+      <div class="summary-box">
+        <span>Total Claim Amount:</span>
+        <span id="totalAmount">₹0</span>
+      </div>
+
+      <div class="btn-row no-print">
+        <button class="btn success" onclick="saveBillToDevice()">Save / Download Bill (.html)</button>
+        <button class="btn" onclick="printBill()">Print / Save PDF</button>
+        <button class="btn outline" onclick="exportBackupJson()">Backup JSON</button>
+        <button class="btn danger" onclick="clearAllEntries()">Clear Entries</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Safe storage wrapper (prevents splash freeze if WebView restricts storage)
+    const Store = {
+      get(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) { return fallback; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+    };
+
+    let entries = Store.get('ta_entries_v1', []);
+
+    function initApp() {
+      // Theme
+      if (Store.get('ta_dark', false)) document.body.classList.add('dark');
+
+      // Profile
+      const prof = Store.get('ta_profile_v1', {});
+      document.getElementById('empName').value = prof.name || '';
+      document.getElementById('empDesig').value = prof.desig || '';
+      document.getElementById('empId').value = prof.id || '';
+      document.getElementById('empHq').value = prof.hq || '';
+      document.getElementById('taRate').value = prof.rate || '500';
+      document.getElementById('billMonth').value = prof.month || new Date().toISOString().slice(0, 7);
+
+      // PIN Check
+      const savedPin = Store.get('ta_pin_v1', null);
+      if (savedPin) {
+        document.getElementById('pinScreen').style.display = 'flex';
+      }
+
+      renderTable();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      Store.set('ta_dark', document.body.classList.contains('dark'));
+    }
+
+    function setupPinPrompt() {
+      const p = prompt("Naya 4-digit PIN set karein (hatane ke liye khali chhod dein):");
+      if (p === null) return;
+      if (p.trim() === '') {
+        Store.set('ta_pin_v1', null);
+        alert("PIN lock hata diya gaya hai.");
+      } else if (/^\d{4}$/.test(p.trim())) {
+        Store.set('ta_pin_v1', p.trim());
+        alert("4-digit PIN save ho gaya!");
+      } else {
+        alert("Kripya sirf 4 digits ka number dalein.");
+      }
+    }
+
+    function verifyPin() {
+      const savedPin = Store.get('ta_pin_v1', null);
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === savedPin) {
+        document.getElementById('pinScreen').style.display = 'none';
+        document.getElementById('pinInput').value = '';
+      } else {
+        document.getElementById('pinHint').innerText = "Galat PIN! Dobara koshish karein.";
+        document.getElementById('pinHint').style.color = "#dc2626";
+      }
+    }
+
+    function saveProfile() {
+      const prof = {
+        name: document.getElementById('empName').value.trim(),
+        desig: document.getElementById('empDesig').value.trim(),
+        id: document.getElementById('empId').value.trim(),
+        hq: document.getElementById('empHq').value.trim(),
+        rate: document.getElementById('taRate').value,
+        month: document.getElementById('billMonth').value
+      };
+      Store.set('ta_profile_v1', prof);
+      renderTable();
+      alert("Profile save ho gayi!");
+    }
+
+    function updateRateFromLevel() {
+      saveProfile();
+    }
+
+    function getBaseRate() {
+      return Number(document.getElementById('taRate').value || 500);
+    }
+
+    function addJourney() {
+      const date = document.getElementById('jDate').value;
+      if (!date) return alert("Kripya Date select karein.");
+      const slab = Number(document.getElementById('jSlab').value);
+      const amount = Math.round((getBaseRate() * slab) / 100);
+
+      entries.push({
+        id: Date.now(),
+        type: 'journey',
+        date,
+        train: document.getElementById('jTrain').value.trim() || '-',
+        route: `${document.getElementById('jFrom').value.trim() || '-'} to ${document.getElementById('jTo').value.trim() || '-'}`,
+        time: `${document.getElementById('jDep').value || '--:--'} - ${document.getElementById('jArr').value || '--:--'}`,
+        purpose: document.getElementById('jPurpose').value.trim() || 'On Duty',
+        slab,
+        amount
+      });
+
+      sortAndSaveEntries();
+    }
+
+    function addBreakdown() {
+      const date = document.getElementById('bdDate').value;
+      if (!date) return alert("Breakdown ki Date select karein.");
+      const bdTime = document.getElementById('bdTime').value.trim() || 'B/D Hours';
+      const bdMsg = document.getElementById('bdMsg').value.trim() || 'As per TPC msg B/D breakdown duty';
+      const amount = getBaseRate(); // 100% rate
+
+      entries.push({
+        id: Date.now(),
+        type: 'breakdown',
+        date,
+        train: 'B/D Duty',
+        route: 'Breakdown Site',
+        time: bdTime,
+        purpose: `${bdMsg} (100% = ₹${amount})`,
+        slab: 100,
+        amount
+      });
+
+      sortAndSaveEntries();
+    }
+
+    function sortAndSaveEntries() {
+      // Same date par pehle journey aur uske turant neeche breakdown insert hoga
+      entries.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (a.type !== b.type) return a.type === 'journey' ? -1 : 1;
+        return a.id - b.id;
+      });
+      Store.set('ta_entries_v1', entries);
+      renderTable();
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter(item => item.id !== id);
+      Store.set('ta_entries_v1', entries);
+      renderTable();
+    }
+
+    function clearAllEntries() {
+      if (!confirm("Kya aap saari entries delete karna chahte hain?")) return;
+      entries = [];
+      Store.set('ta_entries_v1', entries);
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('billBody');
+      tbody.innerHTML = '';
+      let total = 0;
+
+      const prof = Store.get('ta_profile_v1', {});
+      document.getElementById('billHeaderMeta').innerText =
+        `${prof.name || 'Employee'} | ${prof.desig || ''} | HQ: ${prof.hq || '-'} | Month: ${prof.month || '-'}`;
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Abhi koi entry nahi hai. Upar se Journey ya Breakdown add karein.</td></tr>`;
+      }
+
+      entries.forEach(item => {
+        total += Number(item.amount || 0);
+        const tr = document.createElement('tr');
+        if (item.type === 'breakdown') tr.className = 'bd-row';
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${item.train}</td>
+          <td>${item.route}</td>
+          <td>${item.time}</td>
+          <td>${item.purpose}</td>
+          <td>${item.slab}%</td>
+          <td>₹${item.amount}</td>
+          <td class="no-print"><button class="btn danger" style="padding:4px 8px;font-size:11px;" onclick="deleteEntry(${item.id})">X</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('totalAmount').innerText = `₹${total}`;
+    }
+
+    // Android WebView & Browser compatible Print / PDF
+    function printBill() {
+      try {
+        window.print();
+      } catch (e) {
+        alert("Direct print supported nahi hai, 'Save / Download Bill' button ka upyog karein.");
+      }
+    }
+
+    // Native Capacitor Filesystem fallback + Browser Blob download
+    async function saveBillToDevice() {
+      const prof = Store.get('ta_profile_v1', {});
+      const fileName = `TA_Bill_${prof.month || 'Report'}.html`;
+      const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${fileName}</title>
+        <style>body{font-family:sans-serif;padding:16px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px;font-size:12px;}</style>
+        </head><body><h2>Indian Railways TA & Breakdown Bill</h2>
+        <p><b>Name:</b> ${prof.name || ''} | <b>Desig:</b> ${prof.desig || ''} | <b>PF/HRMS:</b> ${prof.id || ''} | <b>HQ:</b> ${prof.hq || ''} | <b>Month:</b> ${prof.month || ''}</p>
+        ${document.getElementById('printArea').querySelector('table').outerHTML}
+        <h3>Total Amount: ${document.getElementById('totalAmount').innerText}</h3></body></html>`;
+
+      // Check if Capacitor Filesystem plugin is available in APK
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+        try {
+          const { Filesystem } = window.Capacitor.Plugins;
+          await Filesystem.writeFile({
+            path: fileName,
+            data: htmlContent,
+            directory: 'DOCUMENTS',
+            encoding: 'utf8'
+          });
+          alert(`File Documents folder mein save ho gayi: ${fileName}`);
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Fallback Blob download
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackupJson() {
+      const dataStr = JSON.stringify({ profile: Store.get('ta_profile_v1', {}), entries }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Railway_TA_Backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function requestPermissions() {
+      try {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(() => {}, () => {});
+        }
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+          await window.Capacitor.Plugins.Filesystem.requestPermissions();
+        }
+        alert("Storage aur Location permissions check ho gayi hain.");
+      } catch (e) {
+        alert("Permission request complete.");
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
