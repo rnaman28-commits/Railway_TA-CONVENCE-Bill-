@@ -1,379 +1,543 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Railway TA & Conveyance Bill</title>
+  <title>GA 31 Official Print / PDF - Railway TA</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --navy: #0b2545;
+      --blue: #13315c;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1a202c;
+      --text: #0f172a;
       --muted: #64748b;
-      --primary: #0f4c81;
-      --accent: #d97706;
       --border: #cbd5e1;
-      --danger: #dc2626;
-      --success: #16a34a;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
     }
     body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #38bdf8;
-      --accent: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
-    header {
-      background: var(--primary); color: #fff; padding: 14px 16px;
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+
+    /* Top App Header */
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff; padding: 14px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 100;
     }
-    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .icon-btn {
-      background: rgba(255,255,255,0.18); border: none; color: #fff;
-      padding: 6px 10px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    .nav-arrows { display: flex; gap: 6px; margin-bottom: 8px; }
+    .nav-btn {
+      width: 30px; height: 28px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12); color: #fff; cursor: pointer;
     }
-    .container { max-width: 900px; margin: 12px auto; padding: 0 12px; }
+    .title-main { font-size: 17px; font-weight: 700; line-height: 1.25; }
+    .title-sub { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .emp-badge {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 6px 10px; text-align: center; min-width: 66px;
+    }
+    .emp-badge strong { display: block; font-size: 13px; letter-spacing: 0.5px; }
+    .emp-badge span { font-size: 9px; letter-spacing: 0.8px; opacity: 0.9; }
+
+    .wrap { max-width: 920px; margin: 12px auto; padding: 0 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px; margin-bottom: 14px;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
-    .card h2 { margin: 0 0 10px 0; font-size: 15px; color: var(--primary); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .card h3 { margin: 0 0 10px 0; font-size: 14px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     input, select {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: 6px; background: var(--bg); color: var(--text); font-size: 14px;
+      border-radius: 7px; background: var(--bg); color: var(--text); font-size: 13px;
     }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .seg-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .seg-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
-      border: none; padding: 10px 14px; border-radius: 7px; font-weight: 600;
-      font-size: 13px; cursor: pointer; color: #fff; background: var(--primary);
+      border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600;
+      font-size: 13px; cursor: pointer; color: #fff; background: var(--navy);
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn.accent { background: var(--accent); }
-    .btn.success { background: var(--success); }
-    .btn.danger { background: var(--danger); }
-    .btn.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-    th, td { border: 1px solid var(--border); padding: 6px 5px; text-align: left; }
-    th { background: rgba(15,76,129,0.08); }
-    .bd-row { background: rgba(217,119,6,0.12); font-weight: 600; }
-    .summary-box {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px; background: rgba(22,163,74,0.1); border-radius: 8px;
-      margin-top: 10px; font-weight: 700; font-size: 14px;
+    .btn.green { background: var(--green); }
+    .btn.amber { background: var(--amber); }
+    .btn.red { background: var(--red); }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    .toast-banner {
+      display: none; padding: 10px 12px; border-radius: 8px;
+      background: rgba(21,128,61,0.12); border: 1px solid rgba(21,128,61,0.35);
+      color: var(--text); font-size: 12px; margin-top: 10px;
     }
-    /* PIN Lock Overlay */
-    #pinScreen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
-      display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
+
+    /* GA 31 Official Form Sheet */
+    .ga31-sheet {
+      background: #ffffff; color: #000000; border: 1px solid #94a3b8;
+      border-radius: 8px; padding: 14px; overflow-x: auto;
     }
-    .pin-box {
-      background: var(--card); border: 1px solid var(--border); padding: 24px;
-      border-radius: 12px; width: 100%; max-width: 320px; text-align: center;
+    .ga31-top { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 8px; margin-bottom: 10px; }
+    .ga31-top h2 { margin: 0; font-size: 15px; }
+    .ga31-top p { margin: 2px 0; font-size: 12px; }
+    .ga31-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 6px; font-size: 12px; margin-bottom: 10px;
     }
+    table.ga-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.ga-table th, table.ga-table td {
+      border: 1px solid #000; padding: 5px 4px; text-align: center; vertical-align: middle;
+    }
+    table.ga-table th { background: #f1f5f9; font-weight: 700; }
+    .bd-row { background: #fef3c7; font-weight: 600; }
+    .sig-footer {
+      margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end;
+      font-size: 12px;
+    }
+    .sig-right { text-align: right; line-height: 1.5; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 90;
+    }
+    .b-item {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 4px; font-size: 11px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .b-item.active { color: var(--navy); font-weight: 700; background: rgba(11,37,69,0.07); }
+    body.dark .b-item.active { color: #38bdf8; }
+
+    /* PIN Modal */
+    #pinModal {
+      position: fixed; inset: 0; background: rgba(11,17,32,0.85); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .pin-card {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; width: 100%; max-width: 310px; text-align: center;
+    }
+
+    /* Single-Page Portrait Print Rules */
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      header, .no-print, #pinScreen { display: none !important; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card { border: none; padding: 0; margin: 0 0 8px 0; }
-      table { font-size: 11px; }
+      .no-print, .bottom-nav, #pinModal { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; margin: 0; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .ga31-sheet { border: none; padding: 0; }
+      table.ga-table { font-size: 10px; }
+      table.ga-table th, table.ga-table td { padding: 3px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- PIN Lock Screen -->
-  <div id="pinScreen">
-    <div class="pin-box">
-      <h2 style="margin-top:0;">App Lock (4-Digit PIN)</h2>
-      <p id="pinHint" style="font-size:13px;color:var(--muted);">Apna 4-digit PIN dalein</p>
-      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" style="text-align:center;font-size:20px;letter-spacing:6px;" />
-      <div class="btn-row" style="justify-content:center;margin-top:14px;">
-        <button class="btn" onclick="verifyPin()">Unlock</button>
+  <!-- PIN Lock Modal -->
+  <div id="pinModal">
+    <div class="pin-card">
+      <h3 style="margin-top:0;">4-Digit App PIN</h3>
+      <p id="pinMsg" style="font-size:12px;color:var(--muted);">Apna 4-digit PIN enter karein</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" style="text-align:center;font-size:20px;letter-spacing:8px;" />
+      <div class="action-row" style="justify-content:center;margin-top:12px;">
+        <button class="btn" onclick="unlockWithPin()">Unlock</button>
       </div>
     </div>
   </div>
 
-  <header class="no-print">
+  <!-- Header -->
+  <header class="top-bar no-print">
     <div>
-      <h1>Railway TA & Conveyance</h1>
-      <small id="statusBadge" style="font-size:11px;opacity:0.9;">Offline Ready</small>
+      <div class="nav-arrows">
+        <button class="nav-btn" onclick="prevTab()" title="Back">←</button>
+        <button class="nav-btn" onclick="nextTab()" title="Forward">→</button>
+      </div>
+      <div class="title-main">GA 31 Official Print / PDF</div>
+      <div class="title-sub" id="syncStatus">Offline Ready • 2026</div>
     </div>
-    <div style="display:flex;gap:6px;">
-      <button class="icon-btn" onclick="setupPinPrompt()">PIN</button>
-      <button class="icon-btn" onclick="toggleTheme()">Theme</button>
+    <div class="emp-badge">
+      <strong>IR</strong>
+      <span>EMPLOYEE</span>
     </div>
   </header>
 
-  <div class="container">
-    <!-- Employee Profile Card (Blank by default so any user can save their own) -->
-    <div class="card">
-      <h2>Employee Profile & Bill Month</h2>
-      <div class="grid">
-        <div>
-          <label>Employee Name</label>
-          <input type="text" id="empName" placeholder="Apna naam likhein" />
+  <div class="wrap">
+    <!-- TAB 1: HOME / QUICK ENTRY -->
+    <section id="tab-home" class="tab-panel">
+      <div class="card">
+        <h3>Journey / Duty Entry</h3>
+        <div class="grid">
+          <div>
+            <label>दिनांक / Date</label>
+            <input type="date" id="jDate" />
+          </div>
+          <div>
+            <label>गाड़ी / साधन (Train / Mode)</label>
+            <input type="text" id="jTrain" placeholder="e.g. 12155 / Road" />
+          </div>
+          <div>
+            <label>कहाँ से (From)</label>
+            <input type="text" id="jFrom" placeholder="From" />
+          </div>
+          <div>
+            <label>कहाँ तक (To)</label>
+            <input type="text" id="jTo" placeholder="To" />
+          </div>
+          <div>
+            <label>प्रस्थान (Dep Time)</label>
+            <input type="time" id="jDep" />
+          </div>
+          <div>
+            <label>आगमन (Arr Time)</label>
+            <input type="time" id="jArr" />
+          </div>
+          <div>
+            <label>कि.मी. (KM)</label>
+            <input type="number" id="jKm" placeholder="0" />
+          </div>
+          <div>
+            <label>TA Slab (%)</label>
+            <select id="jSlab">
+              <option value="100">100% (Above 12 hrs)</option>
+              <option value="70">70% (6 - 12 hrs)</option>
+              <option value="30">30% (Up to 6 hrs)</option>
+              <option value="0">0% (Local / Nil)</option>
+            </select>
+          </div>
+          <div>
+            <label>यात्रा का उद्देश्य (Object)</label>
+            <input type="text" id="jPurpose" placeholder="Duty / Maintenance" />
+          </div>
         </div>
-        <div>
-          <label>Designation & Dept</label>
-          <input type="text" id="empDesig" placeholder="e.g. Tech-II / TRD" />
+        <div class="action-row" style="margin-top:12px;">
+          <button class="btn green" onclick="addJourney()">+ Add Journey</button>
         </div>
-        <div>
-          <label>PF / HRMS ID</label>
-          <input type="text" id="empId" placeholder="PF / HRMS Number" />
-        </div>
-        <div>
-          <label>HQ / Depot</label>
-          <input type="text" id="empHq" placeholder="e.g. Nishatpura" />
-        </div>
-        <div>
-          <label>Pay Level & Daily TA Rate (₹)</label>
-          <select id="taRate" onchange="updateRateFromLevel()">
-            <option value="500">Level 1 - 5 (₹500 / 100%)</option>
-            <option value="800">Level 6 - 8 (₹800 / 100%)</option>
-            <option value="1000">Level 9 - 11 (₹1000 / 100%)</option>
-          </select>
-        </div>
-        <div>
-          <label>Bill Month / Year</label>
-          <input type="month" id="billMonth" />
-        </div>
-      </div>
-      <div class="btn-row no-print">
-        <button class="btn success" onclick="saveProfile()">Save Profile</button>
-        <button class="btn outline" onclick="requestPermissions()">Check Storage/Camera Permission</button>
-      </div>
-    </div>
-
-    <!-- Add Journey Entry -->
-    <div class="card no-print">
-      <h2>Add Journey / Duty Entry</h2>
-      <div class="grid">
-        <div>
-          <label>Date</label>
-          <input type="date" id="jDate" />
-        </div>
-        <div>
-          <label>Train / Mode</label>
-          <input type="text" id="jTrain" placeholder="e.g. 12155 / Road" />
-        </div>
-        <div>
-          <label>From Station</label>
-          <input type="text" id="jFrom" placeholder="BPL" />
-        </div>
-        <div>
-          <label>To Station</label>
-          <input type="text" id="jTo" placeholder="ODG" />
-        </div>
-        <div>
-          <label>Departure Time</label>
-          <input type="time" id="jDep" />
-        </div>
-        <div>
-          <label>Arrival Time</label>
-          <input type="time" id="jArr" />
-        </div>
-        <div>
-          <label>TA Slab (%)</label>
-          <select id="jSlab">
-            <option value="100">100% (Above 12 hrs)</option>
-            <option value="70">70% (6 to 12 hrs)</option>
-            <option value="30">30% (Up to 6 hrs)</option>
-            <option value="0">0% (Local / Nil)</option>
-          </select>
-        </div>
-        <div>
-          <label>Object of Journey</label>
-          <input type="text" id="jPurpose" placeholder="OHE Maintenance / Duty" />
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn" onclick="addJourney()">+ Add Journey</button>
-      </div>
-    </div>
-
-    <!-- Breakdown (B/D Time) Option -->
-    <div class="card no-print">
-      <h2>+ Add Breakdown (B/D Duty - 100% Rate)</h2>
-      <div class="grid">
-        <div>
-          <label>Breakdown Date (Same date entry ke neeche judega)</label>
-          <input type="date" id="bdDate" />
-        </div>
-        <div>
-          <label>B/D Time (From - To)</label>
-          <input type="text" id="bdTime" placeholder="e.g. 22:00 to 04:30" />
-        </div>
-        <div>
-          <label>TPC Msg / Location Details</label>
-          <input type="text" id="bdMsg" value="As per TPC msg B/D breakdown duty" />
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn accent" onclick="addBreakdown()">+ Insert Breakdown (100%)</button>
-      </div>
-    </div>
-
-    <!-- TA Bill Table & Export -->
-    <div class="card" id="printArea">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2>TA & Breakdown Bill Statement</h2>
-        <span id="billHeaderMeta" style="font-size:12px;color:var(--muted);"></span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Train/Mode</th>
-              <th>From - To</th>
-              <th>Dep - Arr</th>
-              <th>Purpose / Remarks</th>
-              <th>Slab</th>
-              <th>Amount (₹)</th>
-              <th class="no-print">Action</th>
-            </tr>
-          </thead>
-          <tbody id="billBody"></tbody>
-        </table>
-      </div>
-      <div class="summary-box">
-        <span>Total Claim Amount:</span>
-        <span id="totalAmount">₹0</span>
       </div>
 
-      <div class="btn-row no-print">
-        <button class="btn success" onclick="saveBillToDevice()">Save / Download Bill (.html)</button>
-        <button class="btn" onclick="printBill()">Print / Save PDF</button>
-        <button class="btn outline" onclick="exportBackupJson()">Backup JSON</button>
-        <button class="btn danger" onclick="clearAllEntries()">Clear Entries</button>
+      <div class="card">
+        <h3>+ Breakdown (B/D Time — 100% Rate)</h3>
+        <div class="grid">
+          <div>
+            <label>Breakdown Date (Same date ke neeche judega)</label>
+            <input type="date" id="bdDate" />
+          </div>
+          <div>
+            <label>B/D Time (From - To)</label>
+            <input type="text" id="bdTime" placeholder="e.g. 22:00 - 04:00" />
+          </div>
+          <div>
+            <label>TPC Msg / Remarks</label>
+            <input type="text" id="bdMsg" value="As per TPC msg B/D breakdown duty (100%)" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:12px;">
+          <button class="btn amber" onclick="addBreakdown()">+ Insert Breakdown (100%)</button>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- TAB 2: TA BILL LIST -->
+    <section id="tab-bill" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">Saved Entries (<span id="entryCount">0</span>)</h3>
+          <button class="btn red" style="padding:6px 10px;font-size:12px;" onclick="clearEntries()">Clear All</button>
+        </div>
+        <div id="entriesList" style="font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONVEYANCE -->
+    <section id="tab-conv" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h3>Conveyance / Local Claim</h3>
+        <div class="grid">
+          <div>
+            <label>Date</label>
+            <input type="date" id="cDate" />
+          </div>
+          <div>
+            <label>Particulars</label>
+            <input type="text" id="cPart" placeholder="Local Conveyance / Auto" />
+          </div>
+          <div>
+            <label>Amount (₹)</label>
+            <input type="number" id="cAmt" placeholder="0" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:12px;">
+          <button class="btn" onclick="addConveyance()">+ Add Conveyance</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRINT / PDF (GA 31) -->
+    <section id="tab-print" class="tab-panel">
+      <div class="card no-print">
+        <div class="seg-row">
+          <button class="seg-btn active" id="modeGA31" onclick="setBillType('TA Journal (GA 31)')">TA Journal (GA 31)</button>
+          <button class="seg-btn" id="modeSupp" onclick="setBillType('अनुपूरक बिल / Supplementary')">अनुषंगिक / अनुपूरक बिल</button>
+        </div>
+        <div class="action-row">
+          <button class="btn" onclick="saveBillFile(false)">💾 Save Bill</button>
+          <button class="btn green" onclick="printSinglePage()">🖨️ Print / PDF</button>
+          <button class="btn ghost" onclick="saveBillFile(true)">📤 Share File</button>
+        </div>
+        <div id="statusBox" class="toast-banner"></div>
+      </div>
+
+      <!-- Official GA 31 Form Sheet -->
+      <div class="card">
+        <div class="ga31-sheet" id="ga31Sheet">
+          <div class="ga31-top">
+            <h2 id="formHeading">यात्रा भत्ता जर्नल / TRAVELLING ALLOWANCE JOURNAL (GA 31)</h2>
+            <p id="railwayZoneText">भारतीय रेल / INDIAN RAILWAYS</p>
+          </div>
+
+          <div class="ga31-meta">
+            <div><strong>मंडल / Division:</strong> <span id="outDiv">—</span></div>
+            <div><strong>नाम / Name:</strong> <span id="outName">—</span></div>
+            <div><strong>पदनाम / Designation:</strong> <span id="outDesig">—</span></div>
+            <div><strong>माह / Month:</strong> <span id="outMonth">—</span></div>
+            <div><strong>मुख्यालय / HQ:</strong> <span id="outHq">—</span></div>
+            <div><strong>वेतन स्तर / Pay Rate:</strong> ₹<span id="outRate">500</span> / दिन</div>
+          </div>
+
+          <table class="ga-table">
+            <thead>
+              <tr>
+                <th>दिनांक<br>Date</th>
+                <th>गाड़ी / साधन<br>Train / Mode</th>
+                <th>स्टेशन / Station<br>From - To</th>
+                <th>प्रस्थान - आगमन<br>Dep - Arr</th>
+                <th>कि.मी.<br>KM</th>
+                <th>उद्देश्य / विवरण<br>Object / Remarks</th>
+                <th>दर<br>Slab</th>
+                <th>राशि (₹)<br>Amount</th>
+                <th class="no-print">Del</th>
+              </tr>
+            </thead>
+            <tbody id="ga31Body"></tbody>
+          </table>
+
+          <div style="margin-top:10px;text-align:right;font-size:13px;font-weight:700;">
+            कुल दावा राशि / Total Claim: ₹<span id="outTotal">0</span>
+          </div>
+
+          <div class="sig-footer">
+            <div>प्रमाणित किया जाता है कि उपरोक्त यात्रा/ड्यूटी कार्यहित में की गई है।</div>
+            <div class="sig-right">
+              <div><strong>नाम : <span id="outSigName">अमर सिंह मर्सकोले</span></strong></div>
+              <div>PF / HRMS No.: <span id="outPf">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE & SETTINGS -->
+    <section id="tab-profile" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h3>Employee Profile & Bill Settings</h3>
+        <div class="grid">
+          <div>
+            <label>Employee Name</label>
+            <input type="text" id="pName" placeholder="Apna naam likhein" />
+          </div>
+          <div>
+            <label>Designation</label>
+            <input type="text" id="pDesig" placeholder="e.g. Tech-II / TRD" />
+          </div>
+          <div>
+            <label>PF / HRMS Number</label>
+            <input type="text" id="pPf" placeholder="PF / HRMS No." />
+          </div>
+          <div>
+            <label>Division / Zone</label>
+            <input type="text" id="pDiv" placeholder="e.g. Bhopal / WCR" />
+          </div>
+          <div>
+            <label>HQ / Depot</label>
+            <input type="text" id="pHq" placeholder="e.g. Nishatpura" />
+          </div>
+          <div>
+            <label>Daily TA Rate (100% ₹)</label>
+            <select id="pRate">
+              <option value="500">₹500 (Level 1 - 5)</option>
+              <option value="800">₹800 (Level 6 - 8)</option>
+              <option value="1000">₹1000 (Level 9+)</option>
+            </select>
+          </div>
+          <div>
+            <label>Bill Month</label>
+            <input type="month" id="pMonth" />
+          </div>
+        </div>
+        <div class="action-row" style="margin-top:12px;">
+          <button class="btn green" onclick="saveProfile()">Save Profile</button>
+          <button class="btn ghost" onclick="setPin()">Set / Remove 4-Digit PIN</button>
+          <button class="btn ghost" onclick="toggleTheme()">Dark / Light Theme</button>
+          <button class="btn ghost" onclick="requestAppPermissions()">Permissions</button>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button class="b-item" data-tab="tab-home" onclick="switchTab('tab-home')"><span>🏠</span><span>Home</span></button>
+    <button class="b-item" data-tab="tab-bill" onclick="switchTab('tab-bill')"><span>📅</span><span>TA Bill</span></button>
+    <button class="b-item" data-tab="tab-conv" onclick="switchTab('tab-conv')"><span>🚆</span><span>Conveyance</span></button>
+    <button class="b-item active" data-tab="tab-print" onclick="switchTab('tab-print')"><span>🖨️</span><span>Print</span></button>
+    <button class="b-item" data-tab="tab-profile" onclick="switchTab('tab-profile')"><span>👤</span><span>Profile</span></button>
+  </nav>
+
   <script>
-    // Safe storage wrapper (prevents splash freeze if WebView restricts storage)
+    const TAB_ORDER = ['tab-home', 'tab-bill', 'tab-conv', 'tab-print', 'tab-profile'];
+    let currentTabIndex = 3; // Default Print tab
+    let billTypeLabel = 'TA Journal (GA 31)';
+
     const Store = {
-      get(key, fallback) {
-        try {
-          const val = localStorage.getItem(key);
-          return val ? JSON.parse(val) : fallback;
-        } catch (e) { return fallback; }
+      get(k, d) {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; }
       },
-      set(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      set(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
       }
     };
 
-    let entries = Store.get('ta_entries_v1', []);
+    let entries = Store.get('ga31_entries', []);
 
-    function initApp() {
-      // Theme
-      if (Store.get('ta_dark', false)) document.body.classList.add('dark');
+    function showStatus(msg) {
+      const box = document.getElementById('statusBox');
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
 
-      // Profile
-      const prof = Store.get('ta_profile_v1', {});
-      document.getElementById('empName').value = prof.name || '';
-      document.getElementById('empDesig').value = prof.desig || '';
-      document.getElementById('empId').value = prof.id || '';
-      document.getElementById('empHq').value = prof.hq || '';
-      document.getElementById('taRate').value = prof.rate || '500';
-      document.getElementById('billMonth').value = prof.month || new Date().toISOString().slice(0, 7);
+    function switchTab(tabId) {
+      TAB_ORDER.forEach(id => {
+        document.getElementById(id).style.display = (id === tabId) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.b-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      currentTabIndex = Math.max(0, TAB_ORDER.indexOf(tabId));
+      renderAll();
+    }
 
-      // PIN Check
-      const savedPin = Store.get('ta_pin_v1', null);
-      if (savedPin) {
-        document.getElementById('pinScreen').style.display = 'flex';
-      }
+    function prevTab() {
+      currentTabIndex = (currentTabIndex - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+      switchTab(TAB_ORDER[currentTabIndex]);
+    }
 
-      renderTable();
+    function nextTab() {
+      currentTabIndex = (currentTabIndex + 1) % TAB_ORDER.length;
+      switchTab(TAB_ORDER[currentTabIndex]);
+    }
+
+    function setBillType(label) {
+      billTypeLabel = label;
+      document.getElementById('modeGA31').classList.toggle('active', label.includes('GA 31'));
+      document.getElementById('modeSupp').classList.toggle('active', !label.includes('GA 31'));
+      document.getElementById('formHeading').textContent = label.includes('GA 31')
+        ? 'यात्रा भत्ता जर्नल / TRAVELLING ALLOWANCE JOURNAL (GA 31)'
+        : 'अनुपूरक / अनुषंगिक यात्रा भत्ता बिल / SUPPLEMENTARY TA BILL';
     }
 
     function toggleTheme() {
       document.body.classList.toggle('dark');
-      Store.set('ta_dark', document.body.classList.contains('dark'));
+      Store.set('ga31_dark', document.body.classList.contains('dark'));
     }
 
-    function setupPinPrompt() {
-      const p = prompt("Naya 4-digit PIN set karein (hatane ke liye khali chhod dein):");
+    function setPin() {
+      const p = prompt('4-digit PIN set karein (hatane ke liye blank chhodein):');
       if (p === null) return;
       if (p.trim() === '') {
-        Store.set('ta_pin_v1', null);
-        alert("PIN lock hata diya gaya hai.");
+        Store.set('ga31_pin', null);
+        alert('PIN lock hata diya gaya.');
       } else if (/^\d{4}$/.test(p.trim())) {
-        Store.set('ta_pin_v1', p.trim());
-        alert("4-digit PIN save ho gaya!");
+        Store.set('ga31_pin', p.trim());
+        alert('PIN save ho gaya!');
       } else {
-        alert("Kripya sirf 4 digits ka number dalein.");
+        alert('Sirf 4 digits ka number dalein.');
       }
     }
 
-    function verifyPin() {
-      const savedPin = Store.get('ta_pin_v1', null);
-      const entered = document.getElementById('pinInput').value.trim();
-      if (entered === savedPin) {
-        document.getElementById('pinScreen').style.display = 'none';
+    function unlockWithPin() {
+      const saved = Store.get('ga31_pin', null);
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === saved) {
+        document.getElementById('pinModal').style.display = 'none';
         document.getElementById('pinInput').value = '';
       } else {
-        document.getElementById('pinHint').innerText = "Galat PIN! Dobara koshish karein.";
-        document.getElementById('pinHint').style.color = "#dc2626";
+        document.getElementById('pinMsg').textContent = 'Galat PIN! Dobara try karein.';
       }
     }
 
     function saveProfile() {
       const prof = {
-        name: document.getElementById('empName').value.trim(),
-        desig: document.getElementById('empDesig').value.trim(),
-        id: document.getElementById('empId').value.trim(),
-        hq: document.getElementById('empHq').value.trim(),
-        rate: document.getElementById('taRate').value,
-        month: document.getElementById('billMonth').value
+        name: document.getElementById('pName').value.trim(),
+        desig: document.getElementById('pDesig').value.trim(),
+        pf: document.getElementById('pPf').value.trim(),
+        div: document.getElementById('pDiv').value.trim(),
+        hq: document.getElementById('pHq').value.trim(),
+        rate: document.getElementById('pRate').value || '500',
+        month: document.getElementById('pMonth').value || new Date().toISOString().slice(0, 7)
       };
-      Store.set('ta_profile_v1', prof);
-      renderTable();
-      alert("Profile save ho gayi!");
+      Store.set('ga31_profile', prof);
+      renderAll();
+      alert('Profile save ho gayi!');
     }
 
-    function updateRateFromLevel() {
-      saveProfile();
-    }
-
-    function getBaseRate() {
-      return Number(document.getElementById('taRate').value || 500);
+    function getRate() {
+      const prof = Store.get('ga31_profile', {});
+      return Number(prof.rate || document.getElementById('pRate').value || 500);
     }
 
     function addJourney() {
       const date = document.getElementById('jDate').value;
-      if (!date) return alert("Kripya Date select karein.");
+      if (!date) return alert('Kripya Date select karein.');
       const slab = Number(document.getElementById('jSlab').value);
-      const amount = Math.round((getBaseRate() * slab) / 100);
-
+      const amount = Math.round((getRate() * slab) / 100);
       entries.push({
         id: Date.now(),
         type: 'journey',
         date,
-        train: document.getElementById('jTrain').value.trim() || '-',
-        route: `${document.getElementById('jFrom').value.trim() || '-'} to ${document.getElementById('jTo').value.trim() || '-'}`,
+        train: document.getElementById('jTrain').value.trim() || '—',
+        route: `${document.getElementById('jFrom').value.trim() || '—'} - ${document.getElementById('jTo').value.trim() || '—'}`,
         time: `${document.getElementById('jDep').value || '--:--'} - ${document.getElementById('jArr').value || '--:--'}`,
+        km: document.getElementById('jKm').value || '0',
         purpose: document.getElementById('jPurpose').value.trim() || 'On Duty',
-        slab,
+        slab: `${slab}%`,
         amount
       });
-
-      sortAndSaveEntries();
+      sortAndSave();
+      switchTab('tab-print');
     }
 
     function addBreakdown() {
       const date = document.getElementById('bdDate').value;
-      if (!date) return alert("Breakdown ki Date select karein.");
+      if (!date) return alert('Breakdown ki Date select karein.');
       const bdTime = document.getElementById('bdTime').value.trim() || 'B/D Hours';
       const bdMsg = document.getElementById('bdMsg').value.trim() || 'As per TPC msg B/D breakdown duty';
-      const amount = getBaseRate(); // 100% rate
-
+      const amount = getRate(); // 100% slab rate
       entries.push({
         id: Date.now(),
         type: 'breakdown',
@@ -381,109 +545,152 @@
         train: 'B/D Duty',
         route: 'Breakdown Site',
         time: bdTime,
+        km: '—',
         purpose: `${bdMsg} (100% = ₹${amount})`,
-        slab: 100,
+        slab: '100%',
         amount
       });
-
-      sortAndSaveEntries();
+      sortAndSave();
+      switchTab('tab-print');
     }
 
-    function sortAndSaveEntries() {
-      // Same date par pehle journey aur uske turant neeche breakdown insert hoga
+    function addConveyance() {
+      const date = document.getElementById('cDate').value;
+      const amt = Number(document.getElementById('cAmt').value || 0);
+      if (!date || amt <= 0) return alert('Date aur valid Amount dalein.');
+      entries.push({
+        id: Date.now(),
+        type: 'conveyance',
+        date,
+        train: 'Conveyance',
+        route: 'Local',
+        time: '—',
+        km: '—',
+        purpose: document.getElementById('cPart').value.trim() || 'Local Conveyance',
+        slab: 'Actual',
+        amount: amt
+      });
+      sortAndSave();
+      switchTab('tab-print');
+    }
+
+    function sortAndSave() {
       entries.sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         if (a.type !== b.type) return a.type === 'journey' ? -1 : 1;
         return a.id - b.id;
       });
-      Store.set('ta_entries_v1', entries);
-      renderTable();
+      Store.set('ga31_entries', entries);
+      renderAll();
     }
 
     function deleteEntry(id) {
-      entries = entries.filter(item => item.id !== id);
-      Store.set('ta_entries_v1', entries);
-      renderTable();
+      entries = entries.filter(e => e.id !== id);
+      Store.set('ga31_entries', entries);
+      renderAll();
     }
 
-    function clearAllEntries() {
-      if (!confirm("Kya aap saari entries delete karna chahte hain?")) return;
+    function clearEntries() {
+      if (!confirm('Saari entries delete karni hain?')) return;
       entries = [];
-      Store.set('ta_entries_v1', entries);
-      renderTable();
+      Store.set('ga31_entries', entries);
+      renderAll();
     }
 
-    function renderTable() {
-      const tbody = document.getElementById('billBody');
+    function renderAll() {
+      const prof = Store.get('ga31_profile', {});
+      document.getElementById('outName').textContent = prof.name || '—';
+      document.getElementById('outDesig').textContent = prof.desig || '—';
+      document.getElementById('outPf').textContent = prof.pf || '—';
+      document.getElementById('outDiv').textContent = prof.div || '—';
+      document.getElementById('outHq').textContent = prof.hq || '—';
+      document.getElementById('outRate').textContent = prof.rate || '500';
+      document.getElementById('outMonth').textContent = prof.month || new Date().toISOString().slice(0, 7);
+      document.getElementById('outSigName').textContent = prof.name || '—';
+
+      const tbody = document.getElementById('ga31Body');
+      const listEl = document.getElementById('entriesList');
       tbody.innerHTML = '';
+      listEl.innerHTML = '';
+      document.getElementById('entryCount').textContent = entries.length;
+
       let total = 0;
-
-      const prof = Store.get('ta_profile_v1', {});
-      document.getElementById('billHeaderMeta').innerText =
-        `${prof.name || 'Employee'} | ${prof.desig || ''} | HQ: ${prof.hq || '-'} | Month: ${prof.month || '-'}`;
-
       if (entries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Abhi koi entry nahi hai. Upar se Journey ya Breakdown add karein.</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="9" style="padding:10px;color:#555;">कोई प्रविष्टि नहीं / No entries added yet.</td></tr>';
+        listEl.innerHTML = '<p style="color:var(--muted);">Abhi koi entry nahi hai.</p>';
+      } else {
+        entries.forEach(item => {
+          total += Number(item.amount || 0);
+          const tr = document.createElement('tr');
+          if (item.type === 'breakdown') tr.className = 'bd-row';
+          tr.innerHTML = `
+            <td>${item.date}</td>
+            <td>${item.train}</td>
+            <td>${item.route}</td>
+            <td>${item.time}</td>
+            <td>${item.km}</td>
+            <td style="text-align:left;">${item.purpose}</td>
+            <td>${item.slab}</td>
+            <td>₹${item.amount}</td>
+            <td class="no-print"><button class="btn red" style="padding:2px 6px;font-size:10px;" onclick="deleteEntry(${item.id})">✕</button></td>
+          `;
+          tbody.appendChild(tr);
+
+          const rowDiv = document.createElement('div');
+          rowDiv.style.cssText = 'padding:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;';
+          rowDiv.innerHTML = `<div><strong>${item.date}</strong> • ${item.train} (${item.slab}) — ₹${item.amount}<br><small style="color:var(--muted);">${item.purpose}</small></div>
+            <button class="btn red" style="padding:4px 8px;font-size:11px;" onclick="deleteEntry(${item.id})">Delete</button>`;
+          listEl.appendChild(rowDiv);
+        });
       }
-
-      entries.forEach(item => {
-        total += Number(item.amount || 0);
-        const tr = document.createElement('tr');
-        if (item.type === 'breakdown') tr.className = 'bd-row';
-        tr.innerHTML = `
-          <td>${item.date}</td>
-          <td>${item.train}</td>
-          <td>${item.route}</td>
-          <td>${item.time}</td>
-          <td>${item.purpose}</td>
-          <td>${item.slab}%</td>
-          <td>₹${item.amount}</td>
-          <td class="no-print"><button class="btn danger" style="padding:4px 8px;font-size:11px;" onclick="deleteEntry(${item.id})">X</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById('totalAmount').innerText = `₹${total}`;
+      document.getElementById('outTotal').textContent = total;
     }
 
-    // Android WebView & Browser compatible Print / PDF
-    function printBill() {
-      try {
-        window.print();
-      } catch (e) {
-        alert("Direct print supported nahi hai, 'Save / Download Bill' button ka upyog karein.");
-      }
+    function buildPrintableHtml() {
+      const prof = Store.get('ga31_profile', {});
+      const sheetHtml = document.getElementById('ga31Sheet').outerHTML;
+      return `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>GA31_${prof.month || 'Bill'}</title>
+        <style>@page{size:A4 portrait;margin:10mm;}body{font-family:sans-serif;margin:0;color:#000;}
+        .no-print{display:none!important;}table{width:100%;border-collapse:collapse;font-size:11px;}
+        th,td{border:1px solid #000;padding:4px;text-align:center;}.bd-row{background:#fef3c7;font-weight:600;}
+        .ga31-top{text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:8px;}
+        .ga31-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:11px;margin-bottom:8px;}
+        .sig-footer{margin-top:14px;display:flex;justify-content:space-between;font-size:11px;}
+        .sig-right{text-align:right;}</style></head><body>${sheetHtml}</body></html>`;
     }
 
-    // Native Capacitor Filesystem fallback + Browser Blob download
-    async function saveBillToDevice() {
-      const prof = Store.get('ta_profile_v1', {});
-      const fileName = `TA_Bill_${prof.month || 'Report'}.html`;
-      const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${fileName}</title>
-        <style>body{font-family:sans-serif;padding:16px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #333;padding:6px;font-size:12px;}</style>
-        </head><body><h2>Indian Railways TA & Breakdown Bill</h2>
-        <p><b>Name:</b> ${prof.name || ''} | <b>Desig:</b> ${prof.desig || ''} | <b>PF/HRMS:</b> ${prof.id || ''} | <b>HQ:</b> ${prof.hq || ''} | <b>Month:</b> ${prof.month || ''}</p>
-        ${document.getElementById('printArea').querySelector('table').outerHTML}
-        <h3>Total Amount: ${document.getElementById('totalAmount').innerText}</h3></body></html>`;
+    async function saveBillFile(forceShare) {
+      const prof = Store.get('ga31_profile', {});
+      const fileName = `TA_Journal_GA31_${prof.month || new Date().toISOString().slice(0, 7)}.html`;
+      const htmlContent = buildPrintableHtml();
 
-      // Check if Capacitor Filesystem plugin is available in APK
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+      const cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.Filesystem) {
         try {
-          const { Filesystem } = window.Capacitor.Plugins;
-          await Filesystem.writeFile({
+          await cap.Plugins.Filesystem.requestPermissions();
+          const saved = await cap.Plugins.Filesystem.writeFile({
             path: fileName,
             data: htmlContent,
             directory: 'DOCUMENTS',
             encoding: 'utf8'
           });
-          alert(`File Documents folder mein save ho gayi: ${fileName}`);
+          showStatus(`File save ho gayi: Documents/${fileName}`);
+
+          if (forceShare && cap.Plugins.Share && saved.uri) {
+            await cap.Plugins.Share.share({
+              title: fileName,
+              text: 'Railway GA 31 TA Bill',
+              url: saved.uri,
+              dialogTitle: 'Share / Save PDF Bill'
+            });
+          }
           return;
         } catch (err) {
-          console.error(err);
+          showStatus('Storage save mein dikkat aayi: ' + (err.message || err));
         }
       }
 
-      // Fallback Blob download
+      // Browser fallback download
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -493,20 +700,21 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showStatus(`Download start hua: ${fileName}`);
     }
 
-    function exportBackupJson() {
-      const dataStr = JSON.stringify({ profile: Store.get('ta_profile_v1', {}), entries }, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Railway_TA_Backup.json';
-      a.click();
-      URL.revokeObjectURL(url);
+    function printSinglePage() {
+      switchTab('tab-print');
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          saveBillFile(true);
+        }
+      }, 120);
     }
 
-    async function requestPermissions() {
+    async function requestAppPermissions() {
       try {
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(() => {}, () => {});
@@ -514,13 +722,28 @@
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
           await window.Capacitor.Plugins.Filesystem.requestPermissions();
         }
-        alert("Storage aur Location permissions check ho gayi hain.");
+        showStatus('Permissions request ho chuki hai.');
       } catch (e) {
-        alert("Permission request complete.");
+        showStatus('Permission check complete.');
       }
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (Store.get('ga31_dark', false)) document.body.classList.add('dark');
+      const prof = Store.get('ga31_profile', {});
+      document.getElementById('pName').value = prof.name || '';
+      document.getElementById('pDesig').value = prof.desig || '';
+      document.getElementById('pPf').value = prof.pf || '';
+      document.getElementById('pDiv').value = prof.div || '';
+      document.getElementById('pHq').value = prof.hq || '';
+      document.getElementById('pRate').value = prof.rate || '500';
+      document.getElementById('pMonth').value = prof.month || new Date().toISOString().slice(0, 7);
+
+      if (Store.get('ga31_pin', null)) {
+        document.getElementById('pinModal').style.display = 'flex';
+      }
+      renderAll();
+    });
   </script>
 </body>
 </html>
