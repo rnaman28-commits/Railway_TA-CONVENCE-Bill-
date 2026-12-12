@@ -1390,8 +1390,9 @@
     window.addEventListener("online", () => { updateOnlineOfflineBadge(); showToast("Back Online! Gmail & Drive sync ready", "🌐"); });
     window.addEventListener("offline", () => { updateOnlineOfflineBadge(); showToast("Offline Mode Active — Data local save hoga", "📴"); });
 
-    // ==================== MOBILE HARDWARE BACK & HISTORY NAVIGATION ====================
+    // ==================== ANDROID APK & PHONE HARDWARE BACK NAVIGATION ====================
     let currentViewName = "home";
+    let viewHistoryStack = ["home"];
     let lastBackPressTime = 0;
 
     function updateBottomNavActive(viewName) {
@@ -1402,46 +1403,92 @@
     }
 
     function pushNavState(stateObj) {
-      try { history.pushState(stateObj, "", "#" + (stateObj.view || "home")); } catch (e) {}
+      const target = stateObj.view || "home";
+      if (!stateObj.modal && viewHistoryStack[viewHistoryStack.length - 1] !== target) {
+        viewHistoryStack.push(target);
+      }
+      try {
+        history.pushState({ view: target, modal: stateObj.modal || null, depth: viewHistoryStack.length }, "", "#" + target);
+      } catch (e) {}
+    }
+
+    function handleAndroidOrBrowserBack(e) {
+      // 1. Close any open modals first
+      if ($("firebaseSetupModal") && !$("firebaseSetupModal").classList.contains("hidden")) {
+        closeFirebaseSetupModal(false);
+        pushNavState({ view: currentViewName });
+        return true;
+      }
+      if ($("rateManagerModal") && !$("rateManagerModal").classList.contains("hidden")) {
+        closeRateManager(false);
+        pushNavState({ view: currentViewName });
+        return true;
+      }
+      if ($("confirmModal") && !$("confirmModal").classList.contains("hidden")) {
+        $("confirmModal").classList.add("hidden");
+        pushNavState({ view: currentViewName });
+        return true;
+      }
+
+      // 2. Step back through in-app navigation stack before Home
+      if (viewHistoryStack.length > 1) {
+        viewHistoryStack.pop();
+        const prevView = viewHistoryStack[viewHistoryStack.length - 1] || "home";
+        if (prevView === "home") {
+          goHome(true);
+        } else {
+          openSection(prevView, true);
+        }
+        try { history.pushState({ view: prevView, depth: viewHistoryStack.length }, "", "#" + prevView); } catch (_) {}
+        return true;
+      }
+
+      // 3. If currently on any sub-screen, return to Home Dashboard
+      if (currentViewName !== "home") {
+        goHome(true);
+        try { history.pushState({ view: "home", depth: 1 }, "", "#home"); } catch (_) {}
+        return true;
+      }
+
+      // 4. Double-back-to-exit guard on Home screen (prevents accidental APK close)
+      const now = Date.now();
+      if (now - lastBackPressTime < 2200) {
+        if (window.Capacitor?.Plugins?.App?.exitApp) {
+          window.Capacitor.Plugins.App.exitApp();
+        }
+        return false;
+      }
+      lastBackPressTime = now;
+      try { history.pushState({ view: "home", guard: true }, "", "#home"); } catch (_) {}
+      showToast("Press back again to exit app", "📱");
+      return true;
     }
 
     function navigateBack() {
-      if (history.length > 1 && currentViewName !== "home") {
-        history.back();
-      } else {
-        goHome(true);
-      }
+      handleAndroidOrBrowserBack();
     }
 
+    // Intercept Android WebView / Browser Hardware Back Button (popstate)
     window.addEventListener("popstate", (event) => {
-      if (!$("firebaseSetupModal").classList.contains("hidden")) {
-        closeFirebaseSetupModal(false);
-        return;
-      }
-      if (!$("rateManagerModal").classList.contains("hidden")) {
-        closeRateManager(false);
-        return;
-      }
-      if (!$("confirmModal").classList.contains("hidden")) {
-        $("confirmModal").classList.add("hidden");
-        return;
-      }
-
-      const targetView = event.state?.view || "home";
-      if (targetView === "home") {
-        if (currentViewName !== "home") {
-          goHome(true);
-        } else {
-          const now = Date.now();
-          if (now - lastBackPressTime < 2000) return;
-          lastBackPressTime = now;
-          pushNavState({ view: "home" });
-          showToast("Press back again to exit", "📱");
-        }
-      } else {
-        openSection(targetView, true);
-      }
+      handleAndroidOrBrowserBack(event);
     });
+
+    // Intercept Capacitor Native Android Back Button (backButton event)
+    document.addEventListener("backbutton", (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      handleAndroidOrBrowserBack(e);
+    }, false);
+
+    function registerCapacitorBackHandler() {
+      try {
+        const capApp = window.Capacitor?.Plugins?.App;
+        if (capApp && typeof capApp.addListener === "function") {
+          capApp.addListener("backButton", () => {
+            handleAndroidOrBrowserBack();
+          });
+        }
+      } catch (e) {}
+    }
 
     // ==================== FIREBASE CONFIGURATION & GMAIL AUTH ====================
     const FB_CONFIG_KEY = "rail_ta_firebase_cfg_v1";
@@ -2703,6 +2750,7 @@
     // ==================== NAVIGATION ====================
     function goHome(fromPopState = false) {
       currentViewName = "home";
+      viewHistoryStack = ["home"];
       $("homeDashboard").classList.remove("hidden");
       $("subViewContainer").classList.add("hidden");
       $("backHomeBtn").classList.add("hidden");
@@ -2710,7 +2758,10 @@
       updateBottomNavActive("home");
       refreshDashboard();
       if (!fromPopState) {
-        try { history.replaceState({ view: "home" }, "", "#home"); } catch (e) {}
+        try {
+          history.replaceState({ view: "home", base: true }, "", "#home");
+          history.pushState({ view: "home", guard: true }, "", "#home");
+        } catch (e) {}
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -3601,7 +3652,11 @@
       updateLockSettingsUI();
       playSplashAnimation(false);
       renderDepotSelectors();
-      try { history.replaceState({ view: "home" }, "", "#home"); } catch (e) {}
+      registerCapacitorBackHandler();
+      try {
+        history.replaceState({ view: "home", base: true }, "", "#home");
+        history.pushState({ view: "home", guard: true }, "", "#home");
+      } catch (e) {}
 
       const today = new Date().toISOString().slice(0, 10);
       $("taDate").value = today;
