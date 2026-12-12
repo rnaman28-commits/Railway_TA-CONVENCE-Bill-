@@ -671,6 +671,47 @@
             <div id="taListContainer" class="space-y-2"></div>
             <div id="taSummaryBox" class="bg-blue-50 rounded-2xl p-3 text-xs space-y-1"></div>
           </div>
+
+          <!-- BREAKDOWN SECTION RIGHT BENEATH TA JOURNEY -->
+          <div id="breakdownSectionCard" class="bg-white rounded-3xl p-4 shadow-xs border border-amber-300 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#0b1f3a]">⚡ Breakdown Entry (ब्रेकडाउन विवरण)</h3>
+                <p class="text-[11px] text-slate-500">Same-date TA Journey ke neeche GA 31 me auto place hoga</p>
+              </div>
+              <span id="bdCountBadge" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">0 Entries</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+                <input id="bdDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Time (समय)</label>
+                <input id="bdTime" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Vehicle (वाहन / T/W)</label>
+                <input id="bdVehicle" type="text" placeholder="e.g. T/W 230051 / ROAD" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Place (स्थान / Mast / Stn) *</label>
+                <input id="bdPlace" type="text" placeholder="e.g. NSZ / BPL / KM 810" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Purpose (उद्देश्य) *</label>
+                <input id="bdPurpose" type="text" placeholder="e.g. AS PER TPC MSG B/D OHE FAULT ATTEND" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase" />
+              </div>
+              <div class="col-span-2 flex items-center justify-between bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 text-xs">
+                <span class="font-bold text-amber-950">Slab Rate (100% Auto):</span>
+                <span id="bdAutoRateLabel" class="font-extrabold text-[#0b1f3a]">₹625/-</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="addBreakdownEntry()" class="w-full bg-amber-600 text-white font-bold py-3 rounded-2xl shadow-md text-sm">+ Add Breakdown Entry</button>
+            <div id="bdListContainer" class="space-y-2"></div>
+          </div>
         </section>
 
         <!-- SUB-VIEW 2: CONVEYANCE BILL -->
@@ -1405,12 +1446,12 @@
     // ==================== FIREBASE CONFIGURATION & GMAIL AUTH ====================
     const FB_CONFIG_KEY = "rail_ta_firebase_cfg_v1";
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyD-RailwayTA-OnlineFirebaseKey",
+      apiKey: "REPLACE_WITH_FIREBASE_API_KEY",
       authDomain: "railway-ta-ddc21.firebaseapp.com",
       projectId: "railway-ta-ddc21",
       storageBucket: "railway-ta-ddc21.firebasestorage.app",
-      messagingSenderId: "102938475610",
-      appId: "1:102938475610:web:railwayta2026"
+      messagingSenderId: "REPLACE_WITH_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
     };
 
     let firebaseAuth = null;
@@ -2530,8 +2571,53 @@
     });
 
     function getMonthBucket(m = appData.month) {
-      if (!appData.records[m]) appData.records[m] = { ta: [], conv: [] };
+      if (!appData.records[m]) appData.records[m] = { ta: [], breakdown: [], conv: [] };
+      if (!appData.records[m].breakdown) appData.records[m].breakdown = [];
       return appData.records[m];
+    }
+
+    function addBreakdownEntry() {
+      const date = $("bdDate").value;
+      const time = $("bdTime").value;
+      const vehicle = $("bdVehicle").value.trim().toUpperCase() || "B/D";
+      const place = $("bdPlace").value.trim().toUpperCase();
+      const purpose = $("bdPurpose").value.trim().toUpperCase();
+
+      if (!date || !place || !purpose) {
+        showToast("Breakdown Date, Place aur Purpose zaroori hai!", "⚠️");
+        return;
+      }
+
+      const rate = Number(appData.profile.rate || 625);
+      const bucket = getMonthBucket();
+      bucket.breakdown.push({
+        id: "BD_" + Date.now(),
+        date,
+        time,
+        vehicle,
+        place,
+        purpose,
+        amount: rate
+      });
+      bucket.breakdown.sort((a, b) => a.date.localeCompare(b.date));
+      logActivity(`Added Breakdown (${date}: ${place})`);
+      saveToStorage();
+
+      $("bdTime").value = "";
+      $("bdVehicle").value = "";
+      $("bdPlace").value = "";
+      $("bdPurpose").value = "";
+      refreshDashboard();
+      showToast("Breakdown entry added!", "⚡");
+    }
+
+    async function deleteBreakdownEntry(idx) {
+      if (!(await askConfirm("Delete Breakdown?", "Remove this breakdown entry?"))) return;
+      getMonthBucket().breakdown.splice(idx, 1);
+      logActivity("Deleted a Breakdown entry");
+      saveToStorage();
+      refreshDashboard();
+      showToast("Breakdown removed", "🗑️");
     }
 
     // ==================== HELPERS ====================
@@ -2932,12 +3018,17 @@
       const rate = Number(appData.profile.rate || 625);
       const depot = getActiveDepot();
 
+      const bdList = bucket.breakdown || [];
       const taTotal = bucket.ta.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const bdTotal = bdList.reduce((s, b) => s + Number(b.amount || rate), 0);
       const convTotal = bucket.conv.reduce((s, x) => s + Number(x.amount || 0) * (x.includeReturn ? 2 : 1), 0);
       const diaryCount = (appData.diaryEntries || []).length;
 
-      $("tileTaCount").textContent = `${bucket.ta.length} Entries`;
-      $("tileTaTotal").textContent = Math.round(taTotal);
+      if ($("bdAutoRateLabel")) $("bdAutoRateLabel").textContent = `₹${rate}/-`;
+      if ($("bdCountBadge")) $("bdCountBadge").textContent = `${bdList.length} Entries`;
+
+      $("tileTaCount").textContent = `${bucket.ta.length + bdList.length} Entries`;
+      $("tileTaTotal").textContent = Math.round(taTotal + bdTotal);
       $("tileConvInfo").textContent = `${depot.baseFrom || "NSZ"} List • ${bucket.conv.length} Trips • ₹${Math.round(convTotal)}`;
       if ($("tileDiaryInfo")) $("tileDiaryInfo").textContent = `${diaryCount} Notes • Daily Log`;
       if ($("tileScanInfo")) $("tileScanInfo").textContent = appData.scannedBillPhoto ? "Photo Ready to Print" : "Same Print Preview";
@@ -2957,12 +3048,27 @@
           </div>
         `).join("");
 
+      if ($("bdListContainer")) {
+        $("bdListContainer").innerHTML = !bdList.length
+          ? `<div class="text-center py-3 text-xs text-slate-400">No breakdown entry added for ${appData.month}.</div>`
+          : bdList.map((b, i) => `
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 flex justify-between items-center gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-amber-950">${esc(formatDocxDate(b.date))} • ${esc(b.time || "—")} • ₹${Math.round(b.amount || rate)}/-</div>
+                <div class="text-xs text-slate-800 font-semibold truncate">${esc(b.vehicle)} | ${esc(b.place)} — ${esc(b.purpose)}</div>
+              </div>
+              <button type="button" onclick="deleteBreakdownEntry(${i})" class="text-xs font-bold text-red-600 bg-white px-2.5 py-1.5 rounded-xl border border-red-200">Delete</button>
+            </div>
+          `).join("");
+      }
+
+      const combinedTaGrand = taTotal + bdTotal;
       $("taSummaryBox").innerHTML = `
         <div class="flex justify-between font-bold text-[#0b1f3a]">
-          <span>Grand Total (${bucket.ta.length} days @ ₹${rate})</span>
-          <span>₹${Math.round(taTotal)}/-</span>
+          <span>Grand Total (TA ${bucket.ta.length} + B/D ${bdList.length} @ ₹${rate})</span>
+          <span>₹${Math.round(combinedTaGrand)}/-</span>
         </div>
-        <div class="text-[11px] text-slate-600 font-medium">${numberToIndianWords(taTotal)}</div>
+        <div class="text-[11px] text-slate-600 font-medium">${numberToIndianWords(combinedTaGrand)}</div>
       `;
 
       $("convListContainer").innerHTML = !bucket.conv.length
@@ -3135,9 +3241,10 @@
       const bucket = getMonthBucket();
 
       if (isTA) {
+        const bdItems = bucket.breakdown || [];
         const c70 = bucket.ta.filter((x) => Number(x.slab) === 0.7).length;
         const c30 = bucket.ta.filter((x) => Number(x.slab) === 0.3).length;
-        const c100 = bucket.ta.filter((x) => Number(x.slab) === 1).length;
+        const c100 = bucket.ta.filter((x) => Number(x.slab) === 1).length + bdItems.length;
 
         const r70 = rate * 0.7;
         const r30 = rate * 0.3;
@@ -3148,7 +3255,20 @@
         const sum100 = Math.round(r100 * c100);
         const grandTotalRounded = sum70 + sum30 + sum100;
 
-        const entries = bucket.ta;
+        const entries = [];
+        const allDates = Array.from(new Set([
+          ...bucket.ta.map((x) => x.date),
+          ...bdItems.map((b) => b.date)
+        ])).sort((a, b) => a.localeCompare(b));
+
+        allDates.forEach((dt) => {
+          bucket.ta.filter((x) => x.date === dt).forEach((x) => {
+            entries.push({ kind: "TA", item: x });
+          });
+          bdItems.filter((b) => b.date === dt).forEach((b) => {
+            entries.push({ kind: "BD", item: b });
+          });
+        });
         const totalRows = Math.max(entries.length, 1);
         const summaryStartIdx = entries.length > 5 ? Math.max(entries.length - 5, 0) : 0;
         const summarySpan = Math.max(entries.length - summaryStartIdx, 1);
@@ -3168,13 +3288,35 @@
               <td colspan="10" style="padding:26px;color:#555;font-size:12px;">No TA journey entries added for ${esc(monthNameEng)} ${esc(yearOnly)}.</td>
               <td colspan="2" style="vertical-align:top;">${summaryHtml}</td>
             </tr>`
-          : entries.map((x, idx) => {
+          : entries.map((entry, idx) => {
               let rightColsHtml = "";
               if (idx < summaryStartIdx) {
                 rightColsHtml = `<td></td><td></td>`;
               } else if (idx === summaryStartIdx) {
                 rightColsHtml = `<td colspan="2" rowspan="${summarySpan}" style="vertical-align:middle;background:#fff;">${summaryHtml}</td>`;
               }
+
+              if (entry.kind === "BD") {
+                const b = entry.item;
+                const bdAmt = Number(b.amount || rate);
+                return `
+                  <tr>
+                    <td style="white-space:nowrap;"><b>${esc(formatDocxDate(b.date))}</b></td>
+                    <td style="line-height:1.25;"><b>${esc(b.vehicle || "B/D")}</b></td>
+                    <td>${esc(b.time || "—")}</td>
+                    <td>—</td>
+                    <td><b>${esc(b.place)}</b></td>
+                    <td>—</td>
+                    ${idx === 0 ? `<td rowspan="${totalRows}" style="writing-mode:vertical-rl;transform:rotate(180deg);font-weight:bold;letter-spacing:1px;padding:6px 2px;font-size:10px;">OUT SIDE 8 KM</td>` : ""}
+                    <td><b>100%</b></td>
+                    <td style="text-align:left;padding:3px 5px;font-size:10px;"><b>${esc(b.purpose)}</b></td>
+                    <td style="white-space:nowrap;"><b>${Number.isInteger(bdAmt) ? bdAmt : bdAmt.toFixed(2)}/-</b></td>
+                    ${rightColsHtml}
+                  </tr>
+                `;
+              }
+
+              const x = entry.item;
               const rowAmt = rate * Number(x.slab || 0);
               return `
                 <tr>
@@ -3463,6 +3605,7 @@
 
       const today = new Date().toISOString().slice(0, 10);
       $("taDate").value = today;
+      if ($("bdDate")) $("bdDate").value = today;
       $("cDate").value = today;
       if ($("diaryDate")) $("diaryDate").value = today;
       $("dashMonthPicker").value = appData.month;
